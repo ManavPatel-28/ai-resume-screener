@@ -1,0 +1,54 @@
+version: '3.9'
+
+services:
+  # PostgreSQL database (Linux container on Windows via Docker Desktop)
+  db:
+    image: postgres:15-alpine
+    restart: always
+    environment:
+      POSTGRES_DB:       resume_screener
+      POSTGRES_USER:     postgres
+      POSTGRES_PASSWORD: yourpassword
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+
+  # Python NLP service
+  nlp:
+    build: ./nlp
+    restart: always
+    ports:
+      - "8001:8001"
+    depends_on:
+      - db
+
+  # Go backend API
+  backend:
+    build: ./backend
+    restart: always
+    ports:
+      - "8080:8080"
+    environment:
+      DB_HOST:          db
+      DB_PORT:          "5432"
+      DB_USER:          postgres
+      DB_PASSWORD:      yourpassword
+      DB_NAME:          resume_screener
+      NLP_SERVICE_URL:  http://nlp:8001
+      PORT:             "8080"
+    depends_on:
+      - db
+      - nlp
+
+  # React frontend
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
