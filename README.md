@@ -1,86 +1,226 @@
-# Resume Screener AI
+# 🤖 AI Resume Screener
 
-An end-to-end AI-powered resume screening tool using React, Go, Python (NLP), R, PostgreSQL, Power BI, and CI/CD.
+A full-stack AI-powered resume screening application that analyzes resumes against job descriptions using NLP and semantic similarity scoring.
 
-## Tech Stack
+![Demo](https://img.shields.io/badge/status-active-brightgreen) ![Python](https://img.shields.io/badge/Python-3.12-blue) ![Go](https://img.shields.io/badge/Go-1.26-00ADD8) ![React](https://img.shields.io/badge/React-18-61DAFB) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-336791)
+
+
+
+## 🧠 How It Works
+
+1. User uploads a **PDF resume** and pastes a **job description**
+2. The **React frontend** sends the data to the **Go REST API**
+3. The Go API forwards it to the **Python NLP service**
+4. The NLP service:
+   - Extracts text from the PDF using `pdfplumber`
+   - Detects skills using regex pattern matching against a curated skills database
+   - Calculates semantic similarity using **HuggingFace sentence-transformers** (`all-MiniLM-L6-v2`)
+   - Extracts experience years from date ranges (handles formats like `Sept 2025 – Present`)
+   - Detects education level (PhD, Master's, Bachelor's pursuing, etc.)
+5. Results are stored in **PostgreSQL** and returned to the frontend
+6. **R analytics** scripts analyze score distributions and skill gaps
+
+---
+
+## 🏗️ Tech Stack
+
 | Layer | Technology |
 |-------|-----------|
-| Frontend | React + JS |
-| Backend API | Go (Gin framework) |
-| AI / NLP | Python, spaCy, HuggingFace |
+| Frontend | React 18, JavaScript, CSS |
+| Backend API | Go 1.26, Gin framework |
+| AI / NLP | Python 3.12, spaCy, HuggingFace Transformers |
+| Database | PostgreSQL 17 |
 | Analytics | R |
-| Database | PostgreSQL |
 | Visualization | Power BI |
 | CI/CD | GitHub Actions |
-| OS | Unix/Linux (runs on Windows via Docker) |
+| Containerization | Docker, Docker Compose |
 
-## Prerequisites (Windows)
-- [Node.js 18+](https://nodejs.org)
-- [Go 1.21+](https://go.dev/dl/)
-- [Python 3.10+](https://python.org)
-- [R 4.3+](https://cran.r-project.org)
-- [PostgreSQL 15+](https://www.postgresql.org/download/windows/)
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (optional, for Linux env)
+---
 
-## Quick Start
+## 📁 Project Structure
 
-### 1. Clone & setup
-```bash
-git clone https://github.com/YOUR_USERNAME/resume-screener
-cd resume-screener
+```
+ai-resume-screener/
+├── frontend/               # React UI
+│   └── src/
+│       ├── components/
+│       │   ├── ScreenForm.js
+│       │   └── ResultCard.js
+│       └── services/
+│           └── api.js
+├── backend/                # Go REST API
+│   ├── main.go
+│   └── .env.example
+├── nlp/                    # Python NLP service
+│   ├── app.py
+│   └── requirements.txt
+├── db/                     # PostgreSQL schema
+│   └── schema.sql
+├── r-analytics/            # R analytics scripts
+│   └── analytics.R
+├── .github/workflows/      # CI/CD pipeline
+│   └── ci.yml
+└── docker-compose.yml
 ```
 
-### 2. Database setup
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- [Node.js](https://nodejs.org/) (v18+)
+- [Go](https://go.dev/dl/) (v1.21+)
+- [Python](https://www.python.org/) (v3.10+)
+- [PostgreSQL](https://www.postgresql.org/) (v17)
+
+### 1. Clone the repository
+
 ```bash
-psql -U postgres -f db/schema.sql
+git clone https://github.com/YOUR_USERNAME/ai-resume-screener.git
+cd ai-resume-screener
 ```
 
-### 3. Python NLP service
+### 2. Set up the database
+
+```bash
+psql -U postgres -c "CREATE DATABASE resume_screener;"
+psql -U postgres -d resume_screener -f db/schema.sql
+```
+
+### 3. Configure environment variables
+
+```bash
+cp backend/.env.example backend/.env
+# Edit backend/.env with your PostgreSQL password
+```
+
+### 4. Install dependencies and run all services
+
+**Terminal 1 — Python NLP service:**
 ```bash
 cd nlp
 pip install -r requirements.txt
 python -m spacy download en_core_web_md
 python app.py
-# Runs on http://localhost:8001
+# Running on http://localhost:8001
 ```
 
-### 4. Go backend
+**Terminal 2 — Go backend:**
 ```bash
 cd backend
 go mod tidy
 go run main.go
-# Runs on http://localhost:8080
+# Running on http://localhost:8080
 ```
 
-### 5. React frontend
+**Terminal 3 — React frontend:**
 ```bash
 cd frontend
 npm install
 npm start
-# Runs on http://localhost:3000
+# Running on http://localhost:3000
 ```
 
-### 6. R analytics (optional)
-```bash
-cd r-analytics
-Rscript analytics.R
-```
+---
 
-## Project Structure
-```
-resume-screener/
-├── frontend/          # React app
-├── backend/           # Go REST API
-├── nlp/               # Python NLP microservice
-├── r-analytics/       # R statistical analysis
-├── db/                # PostgreSQL schema & migrations
-└── .github/workflows/ # CI/CD pipelines
-```
+## 🔌 API Endpoints
 
-## API Endpoints
+### Python NLP Service (`localhost:8001`)
+
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| POST | /api/screen | Upload resume + job description |
-| GET | /api/results/:id | Get screening result |
-| GET | /api/results | Get all results |
-| DELETE | /api/results/:id | Delete a result |
+| POST | `/analyze-file` | Analyze PDF resume + job description |
+| POST | `/analyze` | Analyze raw text resume + job description |
+| GET | `/health` | Health check |
+
+### Go REST API (`localhost:8080`)
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/screen` | Screen a resume |
+| GET | `/api/results` | Get all screening results |
+| GET | `/api/results/:id` | Get a single result |
+| DELETE | `/api/results/:id` | Delete a result |
+| GET | `/api/health` | Health check |
+
+---
+
+## 🧪 NLP Features
+
+- **Semantic similarity** — cosine similarity between resume and job description embeddings using `all-MiniLM-L6-v2`
+- **Skill extraction** — regex-based matching against 60+ technical and soft skills
+- **Experience detection** — parses date ranges including formats like `Sept 2025 – Present`, `Jan 2022 - Dec 2023`
+- **Education detection** — identifies PhD, Master's, Bachelor's (pursuing), Associate's, etc.
+- **Smart scoring** — base similarity score + skill match bonus (capped at 100)
+
+---
+
+## 🗄️ Database Schema
+
+```sql
+-- Core tables
+job_descriptions  -- stores job description text and metadata
+resumes           -- stores candidate info and extracted resume text  
+screenings        -- stores match scores, skills, experience, education
+
+-- Analytics view
+screening_analytics  -- aggregated view for R/Power BI reporting
+```
+
+---
+
+## 📊 Analytics
+
+The `r-analytics/analytics.R` script connects to PostgreSQL and generates:
+- Score distribution histograms
+- Skill gap frequency analysis
+- Candidate ranking reports
+- Exports `analytics_summary.json` for Power BI dashboards
+
+---
+
+## 🐳 Docker (Optional)
+
+```bash
+docker-compose up --build
+```
+
+All three services (frontend, backend, nlp) will start automatically.
+
+---
+
+## 🔄 CI/CD
+
+GitHub Actions pipeline (`.github/workflows/ci.yml`) runs on every push:
+- Lints and tests the Go backend
+- Runs Python NLP service tests
+- Builds the React frontend
+
+---
+
+## 📝 Environment Variables
+
+Create `backend/.env` based on `backend/.env.example`:
+
+```env
+DB_HOST=localhost
+DB_PORT=5432
+DB_USER=postgres
+DB_PASSWORD=your_password
+DB_NAME=resume_screener
+NLP_SERVICE_URL=http://localhost:8001
+PORT=8080
+```
+
+---
+
+## 👤 Author
+
+**Manav Sachin Patel**
+- [GitHub](https://github.com/ManavPatel-28)
+- [LinkedIn](https://www.linkedin.com/in/manav-patel-211467333)
+
+---
+
+
