@@ -2,10 +2,6 @@
 
 A full-stack AI-powered resume screening application that analyzes resumes against job descriptions using NLP and semantic similarity scoring.
 
-![Demo](https://img.shields.io/badge/status-active-brightgreen) ![Python](https://img.shields.io/badge/Python-3.12-blue) ![Go](https://img.shields.io/badge/Go-1.26-00ADD8) ![React](https://img.shields.io/badge/React-18-61DAFB) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-336791)
-
-
-
 ## 🧠 How It Works
 
 1. User uploads a **PDF resume** and pastes a **job description**
